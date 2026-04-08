@@ -3,7 +3,7 @@
 Workflows to turn into `.claude/skills/` as they mature. Build these organically when you find yourself repeating the same request.
 
 ## High Priority
-- **Client Proposal Generator** -- Client request -> requirement breakdown -> proposal draft -> project plan -> delivery checklist
+- ~~**Client Proposal Generator**~~ -- BUILT: `.claude/skills/generating-proposals/`
 - **Job Application Workflow** -- Job post -> tailored resume + cover message -> follow-up plan -> interview prep
 - **Project Scaffolding** -- Feature idea -> architecture design -> boilerplate generation -> project structure
 
