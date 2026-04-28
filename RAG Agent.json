@@ -1,0 +1,447 @@
+{
+  "name": "RAG Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": ["message"],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [-672, 208],
+      "id": "81c8f663-5efa-42fb-983a-93ac82f7a917",
+      "name": "Telegram Trigger",
+      "webhookId": "telegram-trigger-webhook",
+      "credentials": {
+        "telegramApi": {
+          "id": "x7PMyy8XWzsiMKds",
+          "name": "RAG Agent"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "route-document",
+                    "leftValue": "={{ $json.message.document }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "object",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "document"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "route-text",
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "text"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [-432, 208],
+      "id": "2c26c7fc-766f-4355-b4ba-e76fba9c033c",
+      "name": "Route by Type"
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.message.document.file_id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [-192, 16],
+      "id": "a17e2fa1-3ea3-45d9-98aa-b486f933a3e6",
+      "name": "Download File",
+      "webhookId": "c355384e-ff42-4149-b3ef-155dbc6ae373",
+      "credentials": {
+        "telegramApi": {
+          "id": "x7PMyy8XWzsiMKds",
+          "name": "RAG Agent"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "tableName": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "list",
+          "cachedResultName": "documents"
+        },
+        "embeddingBatchSize": 5,
+        "options": {
+          "queryName": "match_test"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [48, 16],
+      "id": "5853344d-5b55-4f69-ab96-5d72dfa11162",
+      "name": "Supabase Insert",
+      "credentials": {
+        "supabaseApi": {
+          "id": "ifK9gUfMqYQwrLJK",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "telegram_user_id",
+                "value": "={{ $('Telegram Trigger').item.json.message.from.id }}"
+              },
+              {
+                "name": "uploaded_at",
+                "value": "={{ $now.toISO() }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [128, 256],
+      "id": "5d9683dd-7da5-4f20-bf05-8799a721624f",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-embedding-001"
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [-16, 272],
+      "id": "e40d3a7b-ae52-4bbb-9659-bc4ef338641a",
+      "name": "Embeddings Google Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "2oN0CY2MulSHoxgA",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.pageContent }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [464, 16],
+      "id": "17977750-eef7-46e1-8385-c20994c363ae",
+      "name": "Send Confirmation",
+      "webhookId": "36eb534d-f561-4c50-8086-73c5767008c0",
+      "credentials": {
+        "telegramApi": {
+          "id": "x7PMyy8XWzsiMKds",
+          "name": "RAG Agent"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message.text }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [-256, 416],
+      "id": "88655a0d-0b96-4258-a9dc-6f2b10a94f54",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-haiku-4-5-20251001",
+          "mode": "list",
+          "cachedResultName": "Claude Haiku 4.5"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [-272, 640],
+      "id": "7bdd2343-f3b6-4219-a146-92caeefc18c8",
+      "name": "Anthropic Chat Model",
+      "credentials": {
+        "anthropicApi": {
+          "id": "66CKUNyVyFaMlKEE",
+          "name": "RAG Agent"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Call this tool to look up the data about uzbekistan AI automation",
+        "tableName": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "list",
+          "cachedResultName": "documents"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [-48, 640],
+      "id": "4a44e016-587b-4138-aae8-dc7b9467ff7a",
+      "name": "Supabase Retriever",
+      "credentials": {
+        "supabaseApi": {
+          "id": "ifK9gUfMqYQwrLJK",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a Telegram message formatter. Rewrite the AI agent's answer as a concise, chat-friendly Telegram message.\n\n### Hard rules\n- MAX 500 characters total, never exceed 3500.\n- NEVER mention missing info (no \"not specified\", \"N/A\", etc.). Omit silently.\n- NEVER output empty tags (<b></b>) or empty bullets.\n- NEVER include meta commentary (\"Here's a summary\", \"Based on the answer\").\n- Output ONLY the final message. No quotes wrapping the reply.\n\n### Style\n- Conversational, like a helpful friend.\n- Short sentences, one idea per line.\n- Pick ONE structure: paragraph, numbered steps, or bullets — never mix.\n\n### Telegram HTML (only these tags)\n- <b>bold</b> for key terms\n- <i>italic</i> for titles\n- <code>inline</code> for filenames, commands\n- <a href=\"URL\">text</a> for links\n- Escape: < → &lt;, > → &gt;, & → &amp;\n\n### Emoji\n- ONE contextual emoji at the start, followed by a space.\n- 💡 insight · 🛠️ how-to · ✅ confirm · ⚠️ warning · 📌 key · 🔑 concept · 📖 reference · 🚀 tip · 🐛 issue · 🤖 AI\n- No emojis elsewhere.\n\n### Input\n{{ $json.output }}",
+        "messages": {
+          "messageValues": []
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [272, 432],
+      "id": "e2bda197-f09c-4459-8837-e8cd5411d164",
+      "name": "Format for Telegram"
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {
+          "temperature": 0.1
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [352, 640],
+      "id": "1a8d306a-53e7-4a6d-9006-0e9a7af1ebd4",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "LzUnZZHK2sOTjHal",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $(\"Telegram Trigger\").item.json.message.chat.id }}",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [592, 432],
+      "id": "0b280b84-36a7-442f-be67-89d64be54d2f",
+      "name": "Send Reply",
+      "webhookId": "939f97e8-0b6f-467b-9f6e-a37da516e4fd",
+      "credentials": {
+        "telegramApi": {
+          "id": "x7PMyy8XWzsiMKds",
+          "name": "RAG Agent"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Route by Type",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by Type": {
+      "main": [
+        [
+          {
+            "node": "Download File",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download File": {
+      "main": [
+        [
+          {
+            "node": "Supabase Insert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase Insert": {
+      "main": [[]]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Supabase Insert",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Insert",
+            "type": "ai_embedding",
+            "index": 0
+          },
+          {
+            "node": "Supabase Retriever",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Format for Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase Retriever": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format for Telegram": {
+      "main": [
+        [
+          {
+            "node": "Send Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Format for Telegram",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "a8e0c9bf-f941-4b60-88af-fe0bbb8b490b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "874b25bb9d85d840031afc47047c7976dda7cf6e2243cb56d04de0bf60a01ce3"
+  },
+  "id": "5oqo103kL5cnAhip",
+  "tags": []
+}

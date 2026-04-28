@@ -15,20 +15,23 @@ Independent freelancer + early-stage startup founder (Avicenna).
 
 ## Tech Stack
 
-**Frontend:** React, Next.js
-**Backend:** Node.js, Express, NestJS, Java Spring Boot
-**AI/ML:** OpenAI API, Claude, Gemini, Groq, LangChain, Ollama, OpenClaw
+**Languages:** JavaScript, TypeScript, Java, SQL, Bash
+**Frontend:** React, Next.js, TypeScript, TailwindCSS, MaterialUI, Shadcn/UI, Redux, Zustand, Context API, React Native, TanStack, React Hook Form, Zod, i18n, Framer Motion, HTML, CSS
+**Backend:** Java, Spring Boot, Node.js, NestJS, Express.js, REST API, GraphQL, JWT/OAuth2, BetterAuth, Socket.io, Prisma, TypeORM, Mongoose, Rate Limiting
+**AI/ML:** OpenAI API, Claude Code (Skills/MCP/Agents), Gemini API, Groq, LangChain, Ollama, OpenClaw, Prompt Engineering
 **Automation:** n8n
-**Databases:** MongoDB Atlas, Firebase, MySQL, PostgreSQL, MariaDB, Neon
-**Design:** Figma (basic), Storybook
+**Databases:** MongoDB, PostgreSQL, MySQL, MariaDB, Firebase Firestore, Neon, SQLite
+**DevOps & Cloud:** Docker, Docker Compose, CI/CD (GitHub Actions), Linux server ops, Nginx, PM2, Firewall config, AWS (EC2, S3), Vercel, Render, VPS/VPC
+**Design:** Figma (UI implementation), Storybook
 
 ## Tools
 
 **Editors:** Cursor, Windsurf, VS Code
-**Version Control:** GitHub
+**Version Control:** Git, GitHub
 **Planning:** Notion (light use), Obsidian
 **Communication:** Slack, Email
-**AI Agents:** OpenClaw
+**AI Agents:** OpenClaw, Claude Code
+**Other:** Postman, NPM, NVM, Yarn, FileZilla, Z Shell, ER Modeler Tools
 
 ## MCP Servers
 

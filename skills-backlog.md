@@ -8,7 +8,7 @@ Workflows to turn into `.claude/skills/` as they mature. Build these organically
 - **Project Scaffolding** -- Feature idea -> architecture design -> boilerplate generation -> project structure
 
 ## Medium Priority
-- **Research Summarizer** -- Topic -> tool/API comparison -> recommendation with rationale
+- ~~**Research Summarizer**~~ -- BUILT: `.claude/skills/research-ingestion/`
 - **Interview Prep** -- Role description -> likely questions -> answer frameworks -> practice plan
 - **Learning Roadmap Builder** -- Topic -> structured roadmap -> practical exercises -> mini-project
 

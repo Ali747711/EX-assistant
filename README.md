@@ -79,14 +79,14 @@ Nothing gets deleted -- outdated material moves to `archives/`.
 
 ## Maintenance
 
-| Cadence | Action |
-|---------|--------|
-| **Weekly** | Nothing required. Auto-memory handles daily learnings. |
-| **Monthly** | Glance at `context/current-priorities.md`. Update if focus has shifted. |
-| **Quarterly** | Update `context/goals.md` with new goals and milestones. |
-| **As needed** | Log decisions. Add references. Build new skills. |
+| Cadence       | Action                                                                  |
+| ------------- | ----------------------------------------------------------------------- |
+| **Weekly**    | Nothing required. Auto-memory handles daily learnings.                  |
+| **Monthly**   | Glance at `context/current-priorities.md`. Update if focus has shifted. |
+| **Quarterly** | Update `context/goals.md` with new goals and milestones.                |
+| **As needed** | Log decisions. Add references. Build new skills.                        |
 
-To make Claude remember something permanently: *"Remember that I always prefer X."*
+To make Claude remember something permanently: _"Remember that I always prefer X."_
 
 ## Tech Stack (of the assistant itself)
 
